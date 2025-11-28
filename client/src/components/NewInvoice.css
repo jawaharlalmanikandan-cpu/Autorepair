@@ -4,7 +4,7 @@
 }
 
 .new-invoice-header {
-  background: linear-gradient(135deg, #FFB366 0%, #FFA366 100%);
+  background: linear-gradient(135deg, #F54927 0%, #F54927 100%);
   color: white;
   padding: 1.5rem 2rem;
   box-shadow: 0 2px 8px rgba(0,0,0,0.1);
@@ -37,7 +37,7 @@
 
 .cancel-header-button:hover {
   background: white;
-  color: #FFB366;
+  color: #F54927;
 }
 
 .new-invoice-main {
@@ -97,7 +97,7 @@
   color: #333;
   font-size: 1.5rem;
   font-weight: 600;
-  border-bottom: 3px solid #FFB366;
+  border-bottom: 3px solid #F54927;
   padding-bottom: 0.5rem;
 }
 
@@ -137,7 +137,7 @@
 
 .form-control:focus {
   outline: none;
-  border-color: #FFB366;
+  border-color: #F54927;
   box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
 }
 
@@ -173,7 +173,7 @@ textarea.form-control {
 .amount-input {
   font-size: 1.2rem;
   font-weight: 600;
-  color: #FFB366;
+  color: #F54927;
 }
 
 .selected-estimate-info {
@@ -186,7 +186,7 @@ textarea.form-control {
 
 .selected-estimate-info h3 {
   margin-top: 0;
-  color: #FFA366;
+  color: #F54927;
   font-size: 1.2rem;
   border-bottom: 2px solid #FFE0D1;
   padding-bottom: 0.5rem;
@@ -203,13 +203,13 @@ textarea.form-control {
   background: white;
   padding: 1rem;
   border-radius: 8px;
-  border-left: 4px solid #FFB366;
+  border-left: 4px solid #F54927;
 }
 
 .info-section h4 {
   margin: 0 0 0.75rem 0;
   font-size: 0.95rem;
-  color: #FFA366;
+  color: #F54927;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   font-weight: 700;
@@ -234,13 +234,13 @@ textarea.form-control {
   padding: 0.75rem;
   border-radius: 6px;
   margin-top: 0.5rem;
-  border: 2px solid #FFB366;
+  border: 2px solid #F54927;
 }
 
 .total-value {
   font-size: 1.2rem;
   font-weight: 800;
-  color: #FFB366;
+  color: #F54927;
 }
 
 .status-badge {
@@ -293,7 +293,7 @@ textarea.form-control {
 
 .invoice-section h3 {
   margin-top: 0;
-  color: #FFB366;
+  color: #F54927;
 }
 
 .invoice-info-box {
@@ -306,7 +306,7 @@ textarea.form-control {
 
 .invoice-info-box h4 {
   margin: 0 0 1rem 0;
-  color: #FFA366;
+  color: #F54927;
   font-size: 1rem;
   font-weight: 700;
 }
@@ -360,7 +360,7 @@ textarea.form-control {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #FFB366 0%, #FFA366 100%);
+  background: linear-gradient(135deg, #F54927 0%, #F54927 100%);
   color: white;
   box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
 }

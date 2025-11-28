@@ -5,10 +5,10 @@
 
 .estimates-header {
   background: #ffffff;
-  color: #FFA366;
+  color: #F54927;
   padding: 24px 0;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
-  border-bottom: 3px solid #FFB366;
+  border-bottom: 3px solid #F54927;
 }
 
 .estimates-header .header-content {
@@ -28,7 +28,7 @@
 
 .back-button {
   padding: 10px 20px;
-  background: #FFB366;
+  background: #F54927;
   color: white;
   border: none;
   border-radius: 6px;
@@ -39,7 +39,7 @@
 }
 
 .back-button:hover {
-  background: #FFB347;
+  background: #F54927;
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
 }
@@ -47,7 +47,7 @@
 .estimates-header h1 {
   font-size: 24px;
   font-weight: 700;
-  color: #FFA366;
+  color: #F54927;
   margin: 0;
   text-transform: uppercase;
   letter-spacing: 1px;
@@ -55,7 +55,7 @@
 
 .new-estimate-button {
   padding: 12px 24px;
-  background: linear-gradient(135deg, #FFB366 0%, #FFA366 100%);
+  background: #F54927;
   color: white;
   border: none;
   border-radius: 6px;
@@ -69,8 +69,9 @@
 }
 
 .new-estimate-button:hover {
+  background: #d63d1f;
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(255, 107, 53, 0.4);
+  box-shadow: 0 6px 16px rgba(245, 73, 39, 0.4);
 }
 
 .estimates-main {
@@ -118,7 +119,7 @@
 }
 
 .filter-group select:focus {
-  border-color: #FFB366;
+  border-color: #F54927;
   background: white;
   box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
 }
@@ -169,7 +170,7 @@
 .estimate-amount {
   font-size: 22px;
   font-weight: 700;
-  color: #FFB366;
+  color: #F54927;
 }
 
 .status-badge {
@@ -182,8 +183,8 @@
   letter-spacing: 0.5px;
 }
 
-.status-draft { background: #fed7aa; color: #FFA366; }
-.status-submitted { background: #ffedd5; color: #FFB347; }
+.status-draft { background: #fed7aa; color: #F54927; }
+.status-submitted { background: #ffedd5; color: #F54927; }
 .status-review { background: #fff3e0; color: #f57c00; }
 .status-approved { background: #e8f5e9; color: #388e3c; }
 .status-rejected { background: #ffebee; color: #d32f2f; }
@@ -236,7 +237,7 @@
 }
 
 .status-select:focus {
-  border-color: #FFB366;
+  border-color: #F54927;
   background: white;
   box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
 }
@@ -255,7 +256,7 @@
 
 .page-button {
   padding: 10px 18px;
-  background: #FFB366;
+  background: #F54927;
   color: white;
   border: none;
   border-radius: 6px;
@@ -268,7 +269,7 @@
 }
 
 .page-button:hover:not(:disabled) {
-  background: #FFB347;
+  background: #F54927;
   transform: translateY(-1px);
 }
 
@@ -300,7 +301,7 @@
 
 .spinner {
   border: 4px solid #f3f3f3;
-  border-top: 4px solid #FFB366;
+  border-top: 4px solid #F54927;
   border-radius: 50%;
   width: 50px;
   height: 50px;

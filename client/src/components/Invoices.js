@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getInvoices, updateInvoiceStatus, markInvoicePaid } from '../api';
+import Layout from './Layout';
 import './Invoices.css';
 
 function Invoices() {
@@ -94,17 +95,20 @@ function Invoices() {
 
   if (loading) {
     return (
-      <div className="invoices-container">
-        <div className="loading-container">
-          <div className="spinner"></div>
-          <p>Loading invoices...</p>
+      <Layout>
+        <div className="invoices-container">
+          <div className="loading-container">
+            <div className="spinner"></div>
+            <p>Loading invoices...</p>
+          </div>
         </div>
-      </div>
+      </Layout>
     );
   }
 
   return (
-    <div className="invoices-container">
+    <Layout>
+      <div className="invoices-container">
       <header className="invoices-header">
         <div className="header-content">
           <h1>Invoices Management</h1>
@@ -268,6 +272,7 @@ function Invoices() {
         )}
       </main>
     </div>
+    </Layout>
   );
 }
 

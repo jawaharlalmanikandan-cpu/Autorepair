@@ -1,7 +1,7 @@
 .sidebar {
   width: 260px;
   height: 100vh;
-  background: linear-gradient(180deg, #FFA366 0%, #FFB347 100%);
+  background: linear-gradient(180deg, #F54927 0%, #F54927 100%);
   color: white;
   display: flex;
   flex-direction: column;
@@ -109,7 +109,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #FFB366 0%, #FFA366 100%);
+  background: linear-gradient(135deg, #F54927 0%, #F54927 100%);
   display: flex;
   align-items: center;
   justify-content: center;

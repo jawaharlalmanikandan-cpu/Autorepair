@@ -185,3 +185,126 @@ export const markInvoicePaid = async (id, paymentMethod) => {
         throw error;
     }
 };
+
+// Claim Images API
+export const uploadClaimImage = async (claim_id, file, event_type, image_name = '', notes = '', created_by = null) => {
+    try {
+        const formData = new FormData();
+        formData.append('image', file);
+        formData.append('claim_id', claim_id);
+        formData.append('event_type', event_type);
+        if (image_name) formData.append('image_name', image_name);
+        if (notes) formData.append('notes', notes);
+        if (created_by) formData.append('created_by', created_by);
+
+        const response = await axios.post(`${API_URL}/claim-images`, formData, {
+            headers: { 'Content-Type': 'multipart/form-data' }
+        });
+        return response.data;
+    } catch (error) {
+        console.error('Error uploading claim image:', error);
+        throw error;
+    }
+};
+
+export const getClaimImages = async (claim_id, event_type = null) => {
+    try {
+        const params = event_type ? { event_type } : {};
+        const response = await axios.get(`${API_URL}/claim-images/claim/${claim_id}`, { params });
+        return response.data;
+    } catch (error) {
+        console.error('Error fetching claim images:', error);
+        throw error;
+    }
+};
+
+export const deleteClaimImage = async (image_id) => {
+    try {
+        const response = await axios.delete(`${API_URL}/claim-images/${image_id}`);
+        return response.data;
+    } catch (error) {
+        console.error('Error deleting claim image:', error);
+        throw error;
+    }
+};
+
+// Estimate Line Items API
+export const getLineItems = async (estimate_id) => {
+    try {
+        const response = await axios.get(`${API_URL}/estimate-line-items/estimate/${estimate_id}`);
+        return response.data;
+    } catch (error) {
+        console.error('Error fetching line items:', error);
+        throw error;
+    }
+};
+
+export const createLineItem = async (lineItemData) => {
+    try {
+        const response = await axios.post(`${API_URL}/estimate-line-items`, lineItemData);
+        return response.data;
+    } catch (error) {
+        console.error('Error creating line item:', error);
+        throw error;
+    }
+};
+
+export const updateLineItem = async (line_item_id, lineItemData) => {
+    try {
+        const response = await axios.put(`${API_URL}/estimate-line-items/${line_item_id}`, lineItemData);
+        return response.data;
+    } catch (error) {
+        console.error('Error updating line item:', error);
+        throw error;
+    }
+};
+
+export const deleteLineItem = async (line_item_id) => {
+    try {
+        const response = await axios.delete(`${API_URL}/estimate-line-items/${line_item_id}`);
+        return response.data;
+    } catch (error) {
+        console.error('Error deleting line item:', error);
+        throw error;
+    }
+};
+
+// Line Item Attachments API
+export const uploadLineItemAttachment = async (line_item_id, file, attachment_name = '', notes = '', created_by = null) => {
+    try {
+        const formData = new FormData();
+        formData.append('attachment', file);
+        formData.append('line_item_id', line_item_id);
+        if (attachment_name) formData.append('attachment_name', attachment_name);
+        if (notes) formData.append('notes', notes);
+        if (created_by) formData.append('created_by', created_by);
+
+        const response = await axios.post(`${API_URL}/estimate-line-items/${line_item_id}/attachments`, formData, {
+            headers: { 'Content-Type': 'multipart/form-data' }
+        });
+        return response.data;
+    } catch (error) {
+        console.error('Error uploading line item attachment:', error);
+        throw error;
+    }
+};
+
+export const getLineItemAttachments = async (line_item_id) => {
+    try {
+        const response = await axios.get(`${API_URL}/estimate-line-items/${line_item_id}/attachments`);
+        return response.data;
+    } catch (error) {
+        console.error('Error fetching line item attachments:', error);
+        throw error;
+    }
+};
+
+export const deleteLineItemAttachment = async (attachment_id) => {
+    try {
+        const response = await axios.delete(`${API_URL}/estimate-line-items/attachments/${attachment_id}`);
+        return response.data;
+    } catch (error) {
+        console.error('Error deleting line item attachment:', error);
+        throw error;
+    }
+};

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getClaims, updateClaimStatus } from '../api';
+import Layout from './Layout';
 import './Claims.css';
 
 function Claims() {
@@ -79,17 +80,20 @@ function Claims() {
 
   if (loading) {
     return (
-      <div className="claims-container">
-        <div className="loading-container">
-          <div className="spinner"></div>
-          <p>Loading claims...</p>
+      <Layout>
+        <div className="claims-container">
+          <div className="loading-container">
+            <div className="spinner"></div>
+            <p>Loading claims...</p>
+          </div>
         </div>
-      </div>
+      </Layout>
     );
   }
 
   return (
-    <div className="claims-container">
+    <Layout>
+      <div className="claims-container">
       <header className="claims-header">
         <div className="header-content">
           <h1>Claims Management</h1>
@@ -236,6 +240,7 @@ function Claims() {
         )}
       </main>
     </div>
+    </Layout>
   );
 }
 

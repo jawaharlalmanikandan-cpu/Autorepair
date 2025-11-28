@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { createClaim, uploadClaimsExcel } from '../api';
+import { createClaim, uploadClaimsExcel, uploadClaimImage } from '../api';
 import { getAllMakes, getModelsByMake } from '../data/vehicleMaster';
 import Layout from './Layout';
 import './NewClaim.css';
@@ -23,6 +23,10 @@ function NewClaim() {
   const [excelFile, setExcelFile] = useState(null);
   const [uploadResults, setUploadResults] = useState(null);
   const [availableModels, setAvailableModels] = useState([]);
+  const [createdClaim, setCreatedClaim] = useState(null);
+  const [showImageUpload, setShowImageUpload] = useState(false);
+  const [images, setImages] = useState([]);
+  const [imageUploading, setImageUploading] = useState(false);
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -86,6 +90,8 @@ function NewClaim() {
     try {
       const response = await createClaim(formData);
       setSuccess(`Claim ${response.claim.claim_number} created successfully!`);
+      setCreatedClaim(response.claim);
+      setShowImageUpload(true);
 
       // Reset form
       setFormData({
@@ -100,11 +106,6 @@ function NewClaim() {
         garage_id: ''
       });
       setAvailableModels([]);
-
-      // Navigate to claims list after 2 seconds
-      setTimeout(() => {
-        navigate('/claims');
-      }, 2000);
     } catch (err) {
       setError(err.response?.data?.error || 'Failed to create claim');
     } finally {
@@ -183,6 +184,70 @@ function NewClaim() {
   };
 
   const handleBack = () => {
+    navigate('/claims');
+  };
+
+  const handleAddImage = () => {
+    setImages([...images, { file: null, event_type: 'initial', image_name: '', preview: null }]);
+  };
+
+  const handleImageChange = (index, field, value) => {
+    const newImages = [...images];
+    if (field === 'file') {
+      newImages[index].file = value;
+      // Create preview
+      if (value) {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const updatedImages = [...images];
+          updatedImages[index].preview = reader.result;
+          setImages(updatedImages);
+        };
+        reader.readAsDataURL(value);
+      }
+    } else {
+      newImages[index][field] = value;
+    }
+    setImages(newImages);
+  };
+
+  const handleRemoveImage = (index) => {
+    setImages(images.filter((_, i) => i !== index));
+  };
+
+  const handleUploadImages = async () => {
+    if (images.length === 0) {
+      navigate('/claims');
+      return;
+    }
+
+    setImageUploading(true);
+    const userId = localStorage.getItem('userId');
+
+    try {
+      for (const img of images) {
+        if (img.file) {
+          await uploadClaimImage(
+            createdClaim.claim_id,
+            img.file,
+            img.event_type,
+            img.image_name || img.file.name,
+            '',
+            userId
+          );
+        }
+      }
+      alert('All images uploaded successfully!');
+      navigate('/claims');
+    } catch (err) {
+      console.error('Error uploading images:', err);
+      alert('Some images failed to upload. Please try again.');
+    } finally {
+      setImageUploading(false);
+    }
+  };
+
+  const handleSkipImages = () => {
     navigate('/claims');
   };
 
@@ -347,67 +412,160 @@ function NewClaim() {
         </div>
 
         {/* Excel Upload Section */}
-        <div className="upload-section">
-          <h2>Bulk Upload from Excel</h2>
+        {!showImageUpload && (
+          <div className="upload-section">
+            <h2>Bulk Upload from Excel</h2>
 
-          <div className="upload-instructions">
-            <p>Upload multiple claims from an Excel file (.xlsx or .xls)</p>
-            <button onClick={downloadTemplate} className="template-button">
-              Download Template
-            </button>
-          </div>
+            <div className="upload-instructions">
+              <p>Upload multiple claims from an Excel file (.xlsx or .xls)</p>
+              <button onClick={downloadTemplate} className="template-button">
+                Download Template
+              </button>
+            </div>
 
-          <div className="upload-area">
-            <input
-              type="file"
-              id="excel-upload"
-              accept=".xlsx,.xls"
-              onChange={handleFileChange}
-              disabled={loading}
-            />
-            <label htmlFor="excel-upload" className="file-label">
-              {excelFile ? excelFile.name : 'Choose Excel File'}
-            </label>
-            <button
-              onClick={handleExcelUpload}
-              className="upload-button"
-              disabled={!excelFile || loading}
-            >
-              {loading ? 'Uploading...' : 'Upload Claims'}
-            </button>
-          </div>
+            <div className="upload-area">
+              <input
+                type="file"
+                id="excel-upload"
+                accept=".xlsx,.xls"
+                onChange={handleFileChange}
+                disabled={loading}
+              />
+              <label htmlFor="excel-upload" className="file-label">
+                {excelFile ? excelFile.name : 'Choose Excel File'}
+              </label>
+              <button
+                onClick={handleExcelUpload}
+                className="upload-button"
+                disabled={!excelFile || loading}
+              >
+                {loading ? 'Uploading...' : 'Upload Claims'}
+              </button>
+            </div>
 
-          {uploadResults && (
-            <div className="upload-results">
-              <h3>Upload Results</h3>
-              <div className="results-summary">
-                <div className="result-item">
-                  <span className="label">Total Records:</span>
-                  <span className="value">{uploadResults.total}</span>
+            {uploadResults && (
+              <div className="upload-results">
+                <h3>Upload Results</h3>
+                <div className="results-summary">
+                  <div className="result-item">
+                    <span className="label">Total Records:</span>
+                    <span className="value">{uploadResults.total}</span>
+                  </div>
+                  <div className="result-item success-item">
+                    <span className="label">Successful:</span>
+                    <span className="value">{uploadResults.success}</span>
+                  </div>
+                  <div className="result-item failed-item">
+                    <span className="label">Failed:</span>
+                    <span className="value">{uploadResults.failed}</span>
+                  </div>
                 </div>
-                <div className="result-item success-item">
-                  <span className="label">Successful:</span>
-                  <span className="value">{uploadResults.success}</span>
+
+                {uploadResults.errors && uploadResults.errors.length > 0 && (
+                  <div className="errors-list">
+                    <h4>Errors:</h4>
+                    {uploadResults.errors.map((err, idx) => (
+                      <div key={idx} className="error-item">
+                        Row {err.row}: {err.error}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Image Upload Section */}
+        {showImageUpload && createdClaim && (
+          <div className="image-upload-section">
+            <div className="claim-created-message">
+              <h2>Claim Created Successfully!</h2>
+              <p>Claim Number: <strong>{createdClaim.claim_number}</strong></p>
+              <p>Now you can upload images of the damage</p>
+            </div>
+
+            <div className="images-form">
+              {images.map((img, index) => (
+                <div key={index} className="image-input-row">
+                  <div className="image-input-group">
+                    <label>Image File *</label>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => handleImageChange(index, 'file', e.target.files[0])}
+                    />
+                  </div>
+
+                  <div className="image-input-group">
+                    <label>Event Type *</label>
+                    <select
+                      value={img.event_type}
+                      onChange={(e) => handleImageChange(index, 'event_type', e.target.value)}
+                    >
+                      <option value="initial">Initial</option>
+                      <option value="follow-up">Follow-up</option>
+                      <option value="final">Final</option>
+                    </select>
+                  </div>
+
+                  <div className="image-input-group">
+                    <label>Image Name (Optional)</label>
+                    <input
+                      type="text"
+                      value={img.image_name}
+                      onChange={(e) => handleImageChange(index, 'image_name', e.target.value)}
+                      placeholder="Enter custom name"
+                    />
+                  </div>
+
+                  {img.preview && (
+                    <div className="image-preview">
+                      <img src={img.preview} alt="Preview" />
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    className="remove-image-button"
+                    onClick={() => handleRemoveImage(index)}
+                  >
+                    Remove
+                  </button>
                 </div>
-                <div className="result-item failed-item">
-                  <span className="label">Failed:</span>
-                  <span className="value">{uploadResults.failed}</span>
+              ))}
+
+              <div className="image-actions">
+                <button
+                  type="button"
+                  className="add-image-button"
+                  onClick={handleAddImage}
+                >
+                  + Add Image
+                </button>
+
+                <div className="upload-actions">
+                  <button
+                    type="button"
+                    className="skip-button"
+                    onClick={handleSkipImages}
+                    disabled={imageUploading}
+                  >
+                    Skip for Now
+                  </button>
+                  <button
+                    type="button"
+                    className="upload-images-button"
+                    onClick={handleUploadImages}
+                    disabled={imageUploading || images.length === 0}
+                  >
+                    {imageUploading ? 'Uploading...' : 'Upload Images'}
+                  </button>
                 </div>
               </div>
-
-              {uploadResults.errors && uploadResults.errors.length > 0 && (
-                <div className="errors-list">
-                  <h4>Errors:</h4>
-                  {uploadResults.errors.map((err, idx) => (
-                    <div key={idx} className="error-item">
-                      Row {err.row}: {err.error}
-                    </div>
-                  ))}
-                </div>
-              )}
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </main>
     </div>
     </Layout>

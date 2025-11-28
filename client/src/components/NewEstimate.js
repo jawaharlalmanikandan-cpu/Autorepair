@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getClaims, createEstimate } from '../api';
+import { getClaims, createEstimate, createLineItem, uploadLineItemAttachment } from '../api';
 import Layout from './Layout';
 import './NewEstimate.css';
 
@@ -8,12 +8,13 @@ function NewEstimate() {
   const [claims, setClaims] = useState([]);
   const [formData, setFormData] = useState({
     claim_id: '',
-    parts_cost: '',
-    labor_cost: '',
     damage_side: '',
     part_details: '',
     notes: ''
   });
+  const [lineItems, setLineItems] = useState([
+    { item_type: 'part', item_description: '', quantity: 1, unit_price: '', attachment: null }
+  ]);
   const [totalCost, setTotalCost] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -26,11 +27,14 @@ function NewEstimate() {
   }, []);
 
   useEffect(() => {
-    // Auto-calculate total cost
-    const parts = parseFloat(formData.parts_cost) || 0;
-    const labor = parseFloat(formData.labor_cost) || 0;
-    setTotalCost(parts + labor);
-  }, [formData.parts_cost, formData.labor_cost]);
+    // Auto-calculate total cost from all line items
+    const total = lineItems.reduce((sum, item) => {
+      const qty = parseFloat(item.quantity) || 0;
+      const price = parseFloat(item.unit_price) || 0;
+      return sum + (qty * price);
+    }, 0);
+    setTotalCost(total);
+  }, [lineItems]);
 
   const fetchClaims = async () => {
     try {
@@ -49,23 +53,34 @@ function NewEstimate() {
     if (name === 'claim_id') {
       const claim = claims.find(c => c.claim_id === parseInt(value));
       setSelectedClaim(claim);
-
-      // Validate against claim amount if available
-      if (claim && claim.claim_amount) {
-        const parts = parseFloat(formData.parts_cost) || 0;
-        const labor = parseFloat(formData.labor_cost) || 0;
-        const total = parts + labor;
-
-        if (total > claim.claim_amount) {
-          setError(`Warning: Estimate total (OMR ${total.toFixed(3)}) exceeds claim amount (OMR ${claim.claim_amount.toFixed(3)})`);
-        }
-      }
     }
 
     setFormData(prev => ({
       ...prev,
       [name]: value
     }));
+  };
+
+  const handleLineItemChange = (index, field, value) => {
+    const newLineItems = [...lineItems];
+    newLineItems[index][field] = value;
+    setLineItems(newLineItems);
+  };
+
+  const handleLineItemFileChange = (index, file) => {
+    const newLineItems = [...lineItems];
+    newLineItems[index].attachment = file;
+    setLineItems(newLineItems);
+  };
+
+  const addLineItem = () => {
+    setLineItems([...lineItems, { item_type: 'part', item_description: '', quantity: 1, unit_price: '', attachment: null }]);
+  };
+
+  const removeLineItem = (index) => {
+    if (lineItems.length > 1) {
+      setLineItems(lineItems.filter((_, i) => i !== index));
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -79,14 +94,26 @@ function NewEstimate() {
       return;
     }
 
-    if (!formData.parts_cost || parseFloat(formData.parts_cost) < 0) {
-      setError('Please enter a valid parts cost (must be 0 or greater)');
+    // Validate line items
+    if (lineItems.length === 0) {
+      setError('Please add at least one line item');
       return;
     }
 
-    if (!formData.labor_cost || parseFloat(formData.labor_cost) < 0) {
-      setError('Please enter a valid labor cost (must be 0 or greater)');
-      return;
+    for (let i = 0; i < lineItems.length; i++) {
+      const item = lineItems[i];
+      if (!item.item_description) {
+        setError(`Line item ${i + 1}: Description is required`);
+        return;
+      }
+      if (!item.unit_price || parseFloat(item.unit_price) <= 0) {
+        setError(`Line item ${i + 1}: Unit price must be greater than 0`);
+        return;
+      }
+      if (!item.quantity || parseFloat(item.quantity) <= 0) {
+        setError(`Line item ${i + 1}: Quantity must be greater than 0`);
+        return;
+      }
     }
 
     // Validate total doesn't exceed reasonable limits
@@ -113,30 +140,71 @@ function NewEstimate() {
 
       // Get user info from localStorage
       const user = JSON.parse(localStorage.getItem('user') || '{}');
+      const userId = user.user_id || null;
 
+      // Calculate total parts and labor costs for backward compatibility
+      const partsCost = lineItems
+        .filter(item => item.item_type === 'part')
+        .reduce((sum, item) => sum + (parseFloat(item.quantity) * parseFloat(item.unit_price)), 0);
+
+      const laborCost = lineItems
+        .filter(item => item.item_type === 'labor')
+        .reduce((sum, item) => sum + (parseFloat(item.quantity) * parseFloat(item.unit_price)), 0);
+
+      // Create estimate
       const estimateData = {
         claim_id: parseInt(formData.claim_id),
-        parts_cost: parseFloat(formData.parts_cost),
-        labor_cost: parseFloat(formData.labor_cost),
+        parts_cost: partsCost,
+        labor_cost: laborCost,
         damage_side: formData.damage_side || null,
         part_details: formData.part_details || null,
         notes: formData.notes || null,
-        created_by_user_id: user.user_id || null
+        created_by_user_id: userId
       };
 
-      const response = await createEstimate(estimateData);
+      const estimateResponse = await createEstimate(estimateData);
+      const estimateId = estimateResponse.estimate_id;
 
-      setSuccess(`Estimate created successfully! Estimate #${response.estimate_number}`);
+      // Create line items
+      for (const item of lineItems) {
+        const lineItemData = {
+          estimate_id: estimateId,
+          item_type: item.item_type,
+          item_description: item.item_description,
+          quantity: parseFloat(item.quantity),
+          unit_price: parseFloat(item.unit_price),
+          created_by: userId
+        };
+
+        const lineItemResponse = await createLineItem(lineItemData);
+
+        // Upload attachment if exists
+        if (item.attachment) {
+          try {
+            await uploadLineItemAttachment(
+              lineItemResponse.line_item.line_item_id,
+              item.attachment,
+              item.attachment.name,
+              '',
+              userId
+            );
+          } catch (attachErr) {
+            console.error('Error uploading attachment:', attachErr);
+            // Continue even if attachment upload fails
+          }
+        }
+      }
+
+      setSuccess(`Estimate created successfully! Estimate #${estimateResponse.estimate_number}`);
 
       // Reset form
       setFormData({
         claim_id: '',
-        parts_cost: '',
-        labor_cost: '',
         damage_side: '',
         part_details: '',
         notes: ''
       });
+      setLineItems([{ item_type: 'part', item_description: '', quantity: 1, unit_price: '', attachment: null }]);
       setSelectedClaim(null);
       setTotalCost(0);
 
@@ -252,13 +320,11 @@ function NewEstimate() {
             )}
 
             <div className="cost-section">
-              <h3>Cost Breakdown</h3>
+              <h3>Cost Breakdown - Line Items</h3>
 
               <div className="form-row">
                 <div className="form-group">
-                  <label htmlFor="damage_side">
-                    Damage Side
-                  </label>
+                  <label htmlFor="damage_side">Damage Side</label>
                   <select
                     id="damage_side"
                     name="damage_side"
@@ -282,9 +348,7 @@ function NewEstimate() {
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="part_details">
-                    Part Details
-                  </label>
+                  <label htmlFor="part_details">Part Details</label>
                   <input
                     type="text"
                     id="part_details"
@@ -297,42 +361,105 @@ function NewEstimate() {
                 </div>
               </div>
 
-              <div className="form-row">
-                <div className="form-group">
-                  <label htmlFor="parts_cost">
-                    Parts Cost (OMR) <span className="required">*</span>
-                  </label>
-                  <input
-                    type="number"
-                    id="parts_cost"
-                    name="parts_cost"
-                    value={formData.parts_cost}
-                    onChange={handleChange}
-                    min="0"
-                    step="0.001"
-                    required
-                    className="form-control"
-                    placeholder="0.000"
-                  />
-                </div>
+              <div className="line-items-section">
+                <h4>Items</h4>
+                {lineItems.map((item, index) => (
+                  <div key={index} className="line-item-row">
+                    <div className="line-item-fields">
+                      <div className="form-group line-item-type">
+                        <label>Type *</label>
+                        <select
+                          value={item.item_type}
+                          onChange={(e) => handleLineItemChange(index, 'item_type', e.target.value)}
+                          className="form-control"
+                          required
+                        >
+                          <option value="part">Part</option>
+                          <option value="labor">Labor</option>
+                          <option value="other">Other</option>
+                        </select>
+                      </div>
 
-                <div className="form-group">
-                  <label htmlFor="labor_cost">
-                    Labor Cost (OMR) <span className="required">*</span>
-                  </label>
-                  <input
-                    type="number"
-                    id="labor_cost"
-                    name="labor_cost"
-                    value={formData.labor_cost}
-                    onChange={handleChange}
-                    min="0"
-                    step="0.001"
-                    required
-                    className="form-control"
-                    placeholder="0.000"
-                  />
-                </div>
+                      <div className="form-group line-item-description">
+                        <label>Description *</label>
+                        <input
+                          type="text"
+                          value={item.item_description}
+                          onChange={(e) => handleLineItemChange(index, 'item_description', e.target.value)}
+                          className="form-control"
+                          placeholder="Item description"
+                          required
+                        />
+                      </div>
+
+                      <div className="form-group line-item-quantity">
+                        <label>Qty *</label>
+                        <input
+                          type="number"
+                          value={item.quantity}
+                          onChange={(e) => handleLineItemChange(index, 'quantity', e.target.value)}
+                          className="form-control"
+                          min="0"
+                          step="0.01"
+                          required
+                        />
+                      </div>
+
+                      <div className="form-group line-item-price">
+                        <label>Unit Price (OMR) *</label>
+                        <input
+                          type="number"
+                          value={item.unit_price}
+                          onChange={(e) => handleLineItemChange(index, 'unit_price', e.target.value)}
+                          className="form-control"
+                          min="0"
+                          step="0.001"
+                          placeholder="0.000"
+                          required
+                        />
+                      </div>
+
+                      <div className="form-group line-item-total">
+                        <label>Total</label>
+                        <div className="total-display">
+                          {formatCurrency((parseFloat(item.quantity) || 0) * (parseFloat(item.unit_price) || 0))}
+                        </div>
+                      </div>
+
+                      <div className="form-group line-item-attachment">
+                        <label>Attachment</label>
+                        <input
+                          type="file"
+                          accept="image/*,application/pdf"
+                          onChange={(e) => handleLineItemFileChange(index, e.target.files[0])}
+                          className="form-control-file"
+                        />
+                        {item.attachment && (
+                          <small className="file-selected">{item.attachment.name}</small>
+                        )}
+                      </div>
+
+                      <div className="line-item-actions">
+                        <button
+                          type="button"
+                          className="btn btn-remove"
+                          onClick={() => removeLineItem(index)}
+                          disabled={lineItems.length === 1}
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+
+                <button
+                  type="button"
+                  className="btn btn-add-line-item"
+                  onClick={addLineItem}
+                >
+                  + Add Line Item
+                </button>
               </div>
 
               <div className="total-cost-display">

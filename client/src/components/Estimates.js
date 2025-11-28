@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getEstimates, updateEstimateStatus } from '../api';
+import Layout from './Layout';
 import './Estimates.css';
 
 function Estimates() {
@@ -82,17 +83,20 @@ function Estimates() {
 
   if (loading) {
     return (
-      <div className="estimates-container">
-        <div className="loading-container">
-          <div className="spinner"></div>
-          <p>Loading estimates...</p>
+      <Layout>
+        <div className="estimates-container">
+          <div className="loading-container">
+            <div className="spinner"></div>
+            <p>Loading estimates...</p>
+          </div>
         </div>
-      </div>
+      </Layout>
     );
   }
 
   return (
-    <div className="estimates-container">
+    <Layout>
+      <div className="estimates-container">
       <header className="estimates-header">
         <div className="header-content">
           <h1>Estimates Management</h1>
@@ -238,6 +242,7 @@ function Estimates() {
         )}
       </main>
     </div>
+    </Layout>
   );
 }
 

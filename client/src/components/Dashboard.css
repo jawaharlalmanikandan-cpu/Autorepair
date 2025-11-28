@@ -43,7 +43,7 @@
 
 .logout-button {
   padding: 10px 24px;
-  background: #FFB366;
+  background: #F54927;
   border: none;
   color: white;
   border-radius: 6px;
@@ -56,7 +56,7 @@
 }
 
 .logout-button:hover {
-  background: #FFB347;
+  background: #F54927;
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
 }
@@ -85,7 +85,7 @@
 }
 
 .quick-access-card {
-  background: linear-gradient(135deg, #FFB366 0%, #F57C00 100%);
+  background: linear-gradient(135deg, #F54927 0%, #F57C00 100%);
   border-radius: 8px;
   padding: 32px 24px;
   color: white;
@@ -142,7 +142,7 @@
 
 .refresh-button {
   padding: 10px 22px;
-  background: #FFB366;
+  background: #F54927;
   color: white;
   border: none;
   border-radius: 6px;
@@ -155,7 +155,7 @@
 }
 
 .refresh-button:hover {
-  background: #FFB347;
+  background: #F54927;
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
 }
@@ -167,7 +167,7 @@
 
 .spinner {
   border: 4px solid #f3f3f3;
-  border-top: 4px solid #FFB366;
+  border-top: 4px solid #F54927;
   border-radius: 50%;
   width: 50px;
   height: 50px;
@@ -226,7 +226,7 @@
 }
 
 .table-card {
-  background: linear-gradient(135deg, #FFB366 0%, #F57C00 100%);
+  background: linear-gradient(135deg, #F54927 0%, #F57C00 100%);
   border-radius: 8px;
   padding: 24px;
   color: white;
